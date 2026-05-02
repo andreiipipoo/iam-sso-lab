@@ -1,0 +1,23 @@
+<EntityDescriptor entityID="urn:piposhop.eu.auth0.com" xmlns="urn:oasis:names:tc:SAML:2.0:metadata">
+  <IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <KeyDescriptor use="signing">
+      <KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#">
+        <X509Data>
+          <X509Certificate>MIIDBTCCAe2gAwIBAgIJKYq4/fkVQmssMA0GCSqGSIb3DQEBCwUAMCAxHjAcBgNVBAMTFXBpcG9zaG9wLmV1LmF1dGgwLmNvbTAeFw0yNjA0MjcxMTA4MzVaFw00MDAxMDQxMTA4MzVaMCAxHjAcBgNVBAMTFXBpcG9zaG9wLmV1LmF1dGgwLmNvbTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKnlNABFStV/7yrlQepuOXDU7p57xsObj/9ATYsSSM8///bq7Ygrdk7eU4FEKJzt88oiPauhxu+VaWtxasHQuhNCPe7SK8H27LCi+NCImgNFuSkSYIuE8ZbzBUB/TrtmVVEaDDPSc69zgNZGU2YrQi5/OrHW9/CeNGbtZYtn+fkIOQOuZYyHEFK6dVXD3d6XlXTfLXdEH9FhmTp5xGXsk4TvISeI4daiWt8Kk7z9DqTDhcUYiEfpMYpx6ZnkZiXmi/FKFOu57wXNhb3bUi4y7uR2sFrtogOBrbzjjP7H00rwcgaul+lLXQYE3OFg0cgLzv+xXIlQ3J0+96gJyvVapHcCAwEAAaNCMEAwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUdlngKTOIvs+CqgF7J3MvuxOHxTIwDgYDVR0PAQH/BAQDAgKEMA0GCSqGSIb3DQEBCwUAA4IBAQBdKdCXyea27V/MepcenyUZpcujLgX506+b6MVJeSBTMXGAOsHynLM0g/FZ96zyq0twcOge7n3CgBDAx8w+cVEmb0by5CCFT7Lce3mIKQyPcb/MYy25KlBUjCaoc7+GIwqXvS3bFc4M+9dZDwXrDA5f7nlKfDpcbHqXNqtfk+qN9Q0szhx3maFcVZIkhNQXjEEN5+lf+8F/x4WB/SgpPBeXg0wU3fl46xrRoZg3wBSTUmv/+sudTrn2tLn67Ze+QZNBzBw2ikyxaeNXi2B0faVCLOainZOiw6GJGEA2ssf1jibYUZXaAEQRtrfPPSHii0nOaV86n5AP/XdiHsp43atm</X509Certificate>
+        </X509Data>
+      </KeyInfo>
+    </KeyDescriptor>
+    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://piposhop.eu.auth0.com/samlp/RBf2zjXqFzo1uWVUZdspKorIIJJ7FBzd/logout"/>
+    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://piposhop.eu.auth0.com/samlp/RBf2zjXqFzo1uWVUZdspKorIIJJ7FBzd/logout"/>
+    <NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress</NameIDFormat>
+    <NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:persistent</NameIDFormat>
+    <NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</NameIDFormat>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://piposhop.eu.auth0.com/samlp/RBf2zjXqFzo1uWVUZdspKorIIJJ7FBzd"/>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://piposhop.eu.auth0.com/samlp/RBf2zjXqFzo1uWVUZdspKorIIJJ7FBzd"/>
+    <Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri" FriendlyName="E-Mail Address" xmlns="urn:oasis:names:tc:SAML:2.0:assertion"/>
+    <Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri" FriendlyName="Given Name" xmlns="urn:oasis:names:tc:SAML:2.0:assertion"/>
+    <Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri" FriendlyName="Name" xmlns="urn:oasis:names:tc:SAML:2.0:assertion"/>
+    <Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri" FriendlyName="Surname" xmlns="urn:oasis:names:tc:SAML:2.0:assertion"/>
+    <Attribute Name="http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier" NameFormat="urn:oasis:names:tc:SAML:2.0:attrname-format:uri" FriendlyName="Name ID" xmlns="urn:oasis:names:tc:SAML:2.0:assertion"/>
+  </IDPSSODescriptor>
+</EntityDescriptor>

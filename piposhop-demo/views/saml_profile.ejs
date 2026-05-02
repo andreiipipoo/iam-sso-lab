@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SAML Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%;font-family:"Inter",sans-serif;background:#0f0f0f;color:#e0e0e0;line-height:1.5;padding:0}
+    .container{max-width:1000px;margin:28px auto 0;padding:0 20px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+    .brand{font-size:20px;font-weight:700}
+    .logout{position:relative;overflow:hidden;display:inline-block;padding:8px 12px;border-radius:8px;color:#e0e0e0;text-decoration:none;border:1px solid rgba(255,255,255,.06);background:transparent;z-index:0;transition:color .2s ease,border-color .25s ease}
+    .logout::after{content:'';position:absolute;left:-120%;top:0;width:220%;height:100%;background:linear-gradient(90deg,rgba(15,15,15,0) 0%,rgba(3,111,168,0.12) 30%,rgba(3,111,168,0.18) 50%,rgba(3,111,168,0.12) 70%,rgba(15,15,15,0) 100%);transform:translateX(-100%);transition:transform .6s cubic-bezier(.2,.9,.3,1);z-index:-1}
+    .logout:hover::after{transform:translateX(0)}
+    .logout:hover{border-color:rgba(3,111,168,0.6);color:#ffffff}
+    .layout{display:grid;grid-template-columns:1fr 2fr;gap:20px}
+    .banner{background:linear-gradient(90deg,#05233f 0%, #063b66 30%, rgba(4,183,249,0.08) 65%, rgba(4,183,249,0.04) 100%);background-size:300% 100%;padding:14px 36px;display:flex;justify-content:space-between;align-items:center;position:relative;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;width:100vw;border-radius:0 0 12px 12px;box-shadow:0 10px 30px rgba(2,6,23,0.65);animation:gradientMove 20s ease-in-out infinite alternate}
+    .banner-left{display:flex;align-items:center;gap:16px}
+    .card{background:#181818;border:1px solid rgba(255,255,255,.04);border-radius:12px;padding:20px}
+    .avatar{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#04b7f9,#036aa6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;overflow:hidden}
+    .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+    .summary .name{font-size:20px;font-weight:700;margin-bottom:6px}
+    .muted{color:#a0a0a0;font-size:13px}
+    .pill{padding:6px 10px;border-radius:999px;background:#04b7f9;color:#fff;font-weight:600;font-size:13px}
+    .rows{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+    pre.json{background:#0a0a0a;padding:12px;border-radius:8px;overflow:auto;font-family:monospace;color:#a3e635;font-size:13px}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}}
+    @keyframes gradientMove{
+      0%{background-position:0% 50%}
+      100%{background-position:100% 50%}
+    }
+  </style>
+  <script>
+    function timeGreeting(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+  </script>
+</head>
+<body>
+  <% 
+    // map common SAML attribute keys to a normalized `user` object similar to OIDC
+    const getAttr = (keys)=>{
+      for(const k of keys){ if(profile[k]) return profile[k]; if(profile.attributes && profile.attributes[k]) return profile.attributes[k]; }
+      return undefined;
+    };
+    const user = {};
+    user.name = getAttr([
+      'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name',
+      'http://schemas.auth0.com/name',
+      'name'
+    ]) || profile.nameID || 'Unknown';
+    user.email = getAttr([
+      'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress',
+      'http://schemas.auth0.com/email',
+      'email'
+    ]) || '';
+    user.picture = getAttr(['http://schemas.auth0.com/picture','picture']) || '';
+    user.role = getAttr([
+      'http://schemas.auth0.com/https://piposhop;com/role',
+      'http://schemas.auth0.com/role',
+      'role'
+    ]) || '';
+    user.department = getAttr([
+      'http://schemas.auth0.com/https://piposhop;com/department',
+      'http://schemas.auth0.com/department',
+      'department'
+    ]) || '';
+    user.account_status = getAttr([
+      'http://schemas.auth0.com/https://piposhop;com/account_status',
+      'http://schemas.auth0.com/account_status',
+      'http://schemas.auth0.com/account_status'
+    ]) || getAttr(['http://schemas.auth0.com/account_status']) || '';
+    user.mfa = getAttr([
+      'http://schemas.auth0.com/https://piposhop;com/mfa_required',
+      'http://schemas.auth0.com/mfa_required',
+      'http://schemas.auth0.com/mfa_required'
+    ]) || 'false';
+  %>
+
+    <header class="header">
+      <div class="banner">
+        <div class="banner-left">
+          <div class="brand">PipoShop IAM</div>
+        </div>
+        <div>
+          <a href="/logout" class="logout">Logout</a>
+        </div>
+      </div>
+    </header>
+
+  <div class="container">
+    <div class="layout">
+      <aside>
+        <div class="card summary">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar">
+              <% if(user.picture){ %>
+                <img src="<%= user.picture %>" alt="<%= user.name %>" />
+              <% } else { %>
+                <div><%= (user.name && user.name.split(' ').map(s=>s[0]).slice(0,2).join('')) || 'U' %></div>
+              <% } %>
+            </div>
+            <div>
+              <div class="name"><%= user.name %></div>
+              <div class="muted"><%= user.email %></div>
+            </div>
+          </div>
+
+          <div class="rows">
+            <div class="row"><span class="muted">Role</span><span><%= user.role || '-' %></span></div>
+            <div class="row"><span class="muted">Department</span><span><%= user.department || '-' %></span></div>
+            <div class="row"><span class="muted">Status</span><span id="statusValue" style="font-weight:700;"><%= user.account_status || '-' %></span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="card">
+          <div class="muted">Access</div>
+          <div style="margin-top:8px;font-weight:700">SAML · <%= user.mfa === 'true' ? 'MFA' : 'No MFA' %></div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+                <div class="greeting"><script>document.write(timeGreeting()+', <%= user.name %>.');</script></div>
+                <div class="muted"><%= new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }) %></div>
+            </div>
+            <div class="pill">SAML Profile</div>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+
+          <details class="card" style="background:transparent;border:none;padding:0;margin:0">
+            <summary class="muted">SAML Assertion (raw)</summary>
+            <pre class="json"><%= JSON.stringify(profile, null, 2) %></pre>
+          </details>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

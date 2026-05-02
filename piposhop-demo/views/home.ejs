@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PipoShop IAM – Home</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%;font-family:"Inter",sans-serif;background:#0f0f0f;color:#e0e0e0;line-height:1.5}
+    .container{display:flex;height:100vh;gap:24px;position:relative;z-index:1}
+    .left{flex:1;background:#0f0f0f;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;padding:24px}
+    .left::before{content:'';position:absolute;inset:0;background:#0f0f0f;opacity:.2;z-index:-2}
+    /* full-page subtle blue background blobs */
+    body::before{content:'';position:fixed;inset:-10% -10% -10% -10%;z-index:-3;background:
+      radial-gradient(circle at 20% 20%, rgba(4,183,249,0.14) 0%, rgba(3,106,166,0.04) 30%, transparent 60%),
+      radial-gradient(circle at 80% 80%, rgba(4,183,249,0.08) 0%, transparent 40%);
+      filter:blur(60px);pointer-events:none;animation:floatBubbles 28s ease-in-out infinite;opacity:0.95}
+    /* large, visible animated gradient overlay for clear visual feedback */
+    #bigGradient{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(120deg, rgba(4,183,249,0.36) 0%, rgba(3,106,166,0.28) 35%, rgba(4,183,249,0.22) 65%, rgba(2,10,20,0) 100%);opacity:0.95;background-size:300% 300%;animation:gradientShift 12s ease-in-out infinite;mix-blend-mode:screen;filter:blur(18px)}
+    /* animated particle canvas sits between blobs and content */
+    #bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+    h1{font-size:48px;font-weight:700;margin-bottom:12px;background:linear-gradient(90deg,#04b7f9,#036aa6,#023e6f);background-size:200% 200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradientText 6s ease infinite}
+    p{font-size:14px;color:#a0a0a0;margin-top:4px}
+    .pills{margin-top:16px;display:flex;gap:8px}
+    .pill{padding:4px 12px;border:1px solid rgba(255,255,255,.08);border-radius:999px;font-size:13px;background:rgba(255,255,255,.02)}
+    .right{flex:1;display:flex;justify-content:center;align-items:center;padding:24px}
+  .card{background:#181818;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:32px;max-width:360px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.2), inset 0 0 8px rgba(0,0,0,0.3);}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.4), inset 0 0 8px rgba(0,0,0,0.5);}
+
+
+    .card h2{font-size:30px;font-weight:600;margin-bottom:8px}
+    .card p{font-size:14px;color:#a0a0a0;margin-bottom:12px}
+    .btn{display:inline-block;width:100%;padding:10px;background:linear-gradient(90deg,#04b7f9,#036aa6);background-size:200% 100%;color:#fff;font-weight:600;border:none;border-radius:8px;text-decoration:none;transition:box-shadow .18s ease;box-shadow:0 6px 18px rgba(3,111,168,0.12);position:relative;overflow:hidden}
+    .btn span{position:relative;z-index:2;display:inline-block}
+    /* overlay that expands on hover to simulate loading progress */
+    .btn::after{content:'';position:absolute;left:0;top:0;height:100%;width:0;background:linear-gradient(90deg, rgba(2,62,111,0.95), rgba(4,147,200,0.9));transition:width .65s cubic-bezier(.2,.9,.2,1);z-index:1}
+    .btn:hover::after{width:100%}
+
+    @keyframes floatBubbles{0%{transform:translateY(0) translateX(0)}50%{transform:translateY(12px) translateX(6px)}100%{transform:translateY(0) translateX(0)}}
+    @keyframes btnGradient{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+    @keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    @keyframes gradientText{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .footer{margin-top:16px;font-size:12px;color:#777}
+  </style>
+</head>
+<body>
+  <div id="bigGradient" aria-hidden="true"></div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="container">
+    <div class="left">
+      <h1>Identity, secured.</h1>
+      <p>Enterprise SSO — supports OIDC (Auth0) and SAML 2.0</p>
+      <div class="pills">
+        <span class="pill">OIDC</span>
+        <span class="pill">SAML 2.0</span>
+        <span class="pill">RBAC</span>
+        <span class="pill">MFA</span>
+      </div>
+    </div>
+    <div class="right">
+      <div class="card">
+        <h2>Welcome back</h2>
+        <p>Sign in to your identity dashboard</p>
+        <div style="display:flex;flex-direction:column;gap:12px;width:100%">
+          <a class="btn" href="/login"><span>Sign In (OIDC)</span></a>
+          <a class="btn" href="/saml/login"><span>Sign In (SAML 2.0)</span></a>
+        </div>
+        <div class="footer">Protected by Auth0 · OIDC · SAML 2.0</div>
+      </div>
+    </div>
+  </div>
+    <script>
+      // Simple particle background for a professional subtle effect
+      (function(){
+        const canvas = document.getElementById('bgCanvas');
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, dpr = window.devicePixelRatio || 1;
+        const colors = ['rgba(4,183,249,0.14)','rgba(3,106,166,0.10)','rgba(4,183,249,0.08)'];
+        const particles = [];
+        const N = 28;
+
+        function resize(){
+          dpr = window.devicePixelRatio || 1;
+          w = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+          h = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          canvas.style.width = w + 'px';
+          canvas.style.height = h + 'px';
+          ctx.setTransform(dpr,0,0,dpr,0,0);
+        }
+
+        function rand(min,max){ return Math.random()*(max-min)+min }
+
+        function init(){
+          particles.length = 0;
+          for(let i=0;i<N;i++){
+            particles.push({
+              x: rand(0,w),
+              y: rand(0,h),
+              r: rand(16,64),
+              vx: rand(-0.12,0.12),
+              vy: rand(-0.03,0.03),
+              col: colors[i%colors.length],
+              alpha: rand(0.08,0.28)
+            });
+          }
+        }
+
+        function step(){
+          ctx.clearRect(0,0,w,h);
+          for(const p of particles){
+            p.x += p.vx; p.y += p.vy;
+            if(p.x < -p.r) p.x = w + p.r;
+            if(p.x > w + p.r) p.x = -p.r;
+            if(p.y < -p.r) p.y = h + p.r;
+            if(p.y > h + p.r) p.y = -p.r;
+            const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+            g.addColorStop(0, p.col);
+            g.addColorStop(1, 'rgba(4,12,20,0)');
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(step);
+        }
+
+        window.addEventListener('resize', ()=>{ resize(); init(); });
+        resize(); init(); requestAnimationFrame(step);
+      })();
+    </script>
+    
+</body>
+</html>

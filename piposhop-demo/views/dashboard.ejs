@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PipoShop IAM – Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{height:100%;font-family:"Inter",sans-serif;background:#0f0f0f;color:#e0e0e0;line-height:1.5}
+    .container{max-width:1000px;margin:0 auto;padding:0 20px}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+    .brand{font-size:20px;font-weight:700}
+    .logout{position:relative;overflow:hidden;display:inline-block;padding:8px 12px;border-radius:8px;color:#e0e0e0;text-decoration:none;border:1px solid rgba(255,255,255,.06);background:transparent;z-index:0;transition:color .2s ease,border-color .25s ease}
+    .logout::after{content:'';position:absolute;left:-120%;top:0;width:220%;height:100%;background:linear-gradient(90deg,rgba(15,15,15,0) 0%,rgba(3,111,168,0.12) 30%,rgba(3,111,168,0.18) 50%,rgba(3,111,168,0.12) 70%,rgba(15,15,15,0) 100%);transform:translateX(-100%);transition:transform .6s cubic-bezier(.2,.9,.3,1);z-index:-1}
+    .logout:hover::after{transform:translateX(0)}
+    .logout:hover{border-color:rgba(3,111,168,0.6);color:#ffffff}
+    .banner{background:linear-gradient(90deg,#05233f 0%, #063b66 30%, rgba(4,183,249,0.08) 65%, rgba(4,183,249,0.04) 100%);background-size:300% 100%;padding:14px 36px;display:flex;justify-content:space-between;align-items:center;position:relative;left:50%;right:50%;margin-left:-50vw;margin-right:-50vw;width:100vw;border-radius:0 0 12px 12px;box-shadow:0 10px 30px rgba(2,6,23,0.65);animation:gradientMove 20s ease-in-out infinite alternate}
+    .banner-left{display:flex;align-items:center;gap:16px}
+
+    .layout{display:grid;grid-template-columns:1fr 2fr;gap:20px}
+    .card{background:#181818;border:1px solid rgba(255,255,255,.04);border-radius:12px;padding:20px}
+    .avatar{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,#04b7f9,#036aa6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;overflow:hidden}
+    .avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+    .summary .name{font-size:20px;font-weight:700;margin-bottom:6px}
+    .muted{color:#a0a0a0;font-size:13px}
+    .badges{display:flex;gap:8px;margin-top:12px}
+    .pill{padding:6px 10px;border-radius:999px;background:#04b7f9;color:#fff;font-weight:600;font-size:13px}
+    .small-pill{padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.02);color:#a0a0a0;font-size:12px}
+
+    .rows{display:flex;flex-direction:column;gap:8px}
+    .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,0.02)}
+
+    .json{background:#0a0a0a;padding:12px;border-radius:8px;overflow:auto;font-family:monospace;color:#a3e635;font-size:13px}
+    .collapse{cursor:pointer}
+
+    @media(max-width:800px){
+      .layout{grid-template-columns:1fr}
+    }
+    @keyframes gradientMove{
+      0%{background-position:0% 50%}
+      100%{background-position:100% 50%}
+    }
+  </style>
+  <script>
+    function toggleJson(){ const el=document.getElementById('rawJson'); el.style.display = el.style.display==='none'?'block':'none'; }
+    function timeGreeting(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+  </script>
+</head>
+<body>
+    <% const serverStatus = user['https://piposhop.com/account_status'] || user['https://piposhop.com/status'] || user.status || (user.active === false ? 'inactive' : (user.active ? 'active' : undefined)) || 'unknown'; %>
+    <% const mfaClaim = (typeof user === 'object' && (user['https://piposhop.com/mfa_required'] ?? user['https://piposhop.com/mfa'] ?? user.mfa)) ?? undefined; %>
+  <div class="container">
+    <% const initials = (function(){
+         if(user && user.name){
+           const parts = user.name.trim().split(/\s+/).filter(Boolean);
+           const first = (parts[0]||'').replace(/[^\p{L}]/gu,'').charAt(0) || '';
+           const last = (parts.length>1 ? parts[parts.length-1].replace(/[^\p{L}]/gu,'').charAt(0) : '');
+           const out = (first + (last || '')).toUpperCase();
+           if(out) return out;
+         }
+         if(user && user.email){
+           const local = user.email.split('@')[0] || '';
+           const parts = local.split(/[\.\-_]/).filter(Boolean);
+           if(parts.length>=2){ return ( (parts[0].charAt(0) || '') + (parts[1].charAt(0) || '') ).toUpperCase(); }
+           return local.slice(0,2).toUpperCase();
+         }
+         return '';
+       })(); %>
+    <header class="header">
+      <div class="banner">
+        <div class="banner-left">
+          <div class="brand">PipoShop IAM</div>
+        </div>
+        <div>
+          <a href="/logout" class="logout">Logout</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside>
+        <div class="card summary">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="avatar">
+              <% if(user && user.picture){ %>
+                <img src="<%= user.picture %>" alt="<%= user.name || user.email %>" />
+              <% } else { %>
+                <div><%= initials %></div>
+              <% } %>
+            </div>
+            <div>
+              <div class="name"><%= user.name || user.email %></div>
+              <div class="muted"><%= user.email %></div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px">
+            <div class="row"><span class="muted">Role</span><span><%= user['https://piposhop.com/role'] || 'It-admin' %></span></div>
+            <div class="row"><span class="muted">Department</span><span><%= user['https://piposhop.com/department'] || 'IT' %></span></div>
+            <div class="row"><span class="muted">Status</span>
+              <span id="statusValue" style="font-weight:700;"><%= serverStatus %></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="card">
+          <div class="muted">Access</div>
+          <div style="margin-top:8px;font-weight:700">OIDC · <span id="mfaValue"><%= (mfaClaim === true || mfaClaim === 'true' || mfaClaim === '1') ? 'MFA' : 'No MFA' %></span></div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="greeting"><script>document.write(timeGreeting()+', <%= user.name || user.email %>.');</script></div>
+              <div class="muted"><%= new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }) %></div>
+            </div>
+            <div class="pill">Profile</div>
+          </div>
+
+          <hr style="margin:14px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+
+          <div class="rows">
+            <div class="row"><span class="muted">Email verified</span><span><%= user.email_verified ? 'Yes' : 'No' %></span></div>
+            <div class="row"><span class="muted">Expires</span><span><%= new Date(user.exp * 1000).toLocaleString() %></span></div>
+            <div class="row"><span class="muted">Issued</span><span><%= new Date(user.iat * 1000).toLocaleString() %></span></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="card collapse" onclick="toggleJson()">
+          <div class="muted">Raw token (click)</div>
+          <pre id="rawJson" style="display:none;margin-top:12px;" class="json"><%= JSON.stringify(user, null, 2) %></pre>
+        </div>
+      </section>
+    </div>
+  </div>
+    <script>
+      async function fetchAccountStatus(){
+        try{
+          const res = await fetch('https://piposhop.com/account_status');
+          if(!res.ok) throw new Error('Network response not ok');
+          const data = await res.json();
+          const st = data.status || data.account_status || data.state || null;
+          const statusEl = document.getElementById('statusValue');
+          const banner = document.getElementById('bannerMessage');
+          if(st && statusEl){
+            statusEl.textContent = st;
+            if(st.toLowerCase()==='active'){
+              statusEl.style.color = '#34d399';
+            } else {
+              statusEl.style.color = '#fb7185';
+            }
+          }
+        }catch(err){
+          console.warn('Could not fetch account status:', err);
+          const banner = document.getElementById('bannerMessage');
+          if(banner) banner.textContent = 'Status unavailable — showing local data';
+        }
+      }
+      async function fetchMfaRequired(){
+        try{
+          const res = await fetch('https://piposhop.com/mfa_required');
+          if(!res.ok) throw new Error('Network response not ok');
+          const data = await res.json();
+          const m = data.mfa_required ?? data.mfa ?? data.required ?? null;
+          const el = document.getElementById('mfaValue');
+          if(el){
+            if(typeof m === 'boolean') el.textContent = m ? 'MFA' : 'No MFA';
+            else if(typeof m === 'string') el.textContent = (m.toLowerCase()==='true' || m==='1') ? 'MFA' : 'No MFA';
+          }
+        }catch(err){
+          console.warn('Could not fetch MFA required:', err);
+          // leave fallback rendered server-side value
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', ()=>{ fetchAccountStatus(); fetchMfaRequired(); });
+    </script>
+</body>
+</html>
