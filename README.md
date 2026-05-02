@@ -95,12 +95,12 @@ iam-sso-lab/
 │   └── security-controls.md        ← Token claims and lifetime docs
 ├── screenshots/                    ← Evidence of working implementation
 └── piposhop-demo/
-      ├── server.js                   ← Express app (OIDC + SAML config)
-      ├── piposhop_eu_auth0_com-metadata.xml   ← IdP metadata fallback
-      └── views/
-            ├── home.ejs                ← Landing page (both login buttons)
-            ├── dashboard.ejs           ← OIDC claims dashboard
-            └── saml_profile.ejs        ← SAML profile + raw assertion
+	├── server.js                   ← Express app (OIDC + SAML config)
+	├── piposhop_eu_auth0_com-metadata.xml   ← IdP metadata fallback
+	└── views/
+		├── home.ejs                ← Landing page (both login buttons)
+		├── dashboard.ejs           ← OIDC claims dashboard
+		└── saml_profile.ejs        ← SAML profile + raw assertion
 ```
 
 ---
@@ -113,20 +113,20 @@ iam-sso-lab/
 
 ```mermaid
 sequenceDiagram
-      actor User
-      participant App as Application
-      participant Auth0
+	actor User
+	participant App as Application
+	participant Auth0
 
-      User->>App: Clicks "Sign In OIDC"
-      App->>Auth0: Authorization request
-      Auth0->>User: Login page
-      User->>Auth0: Username + password
-      Auth0->>User: MFA challenge (IT-Admins only)
-      User->>Auth0: MFA code
-      Auth0->>App: Authorization code → /login/callback
-      App->>Auth0: Token request (code + client secret)
-      Auth0->>App: ID Token (JWT) + Access Token
-      App->>User: Dashboard rendered with decoded claims
+	User->>App: Clicks "Sign In OIDC"
+	App->>Auth0: Authorization request
+	Auth0->>User: Login page
+	User->>Auth0: Username + password
+	Auth0->>User: MFA challenge (IT-Admins only)
+	User->>Auth0: MFA code
+	Auth0->>App: Authorization code → /login/callback
+	App->>Auth0: Token request (code + client secret)
+	Auth0->>App: ID Token (JWT) + Access Token
+	App->>User: Dashboard rendered with decoded claims
 ```
 
 ### SAML 2.0 — SP-Initiated Flow
@@ -135,17 +135,17 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-      actor User
-      participant SP as App (Service Provider)
-      participant IdP as Auth0 (Identity Provider)
+	actor User
+	participant SP as App (Service Provider)
+	participant IdP as Auth0 (Identity Provider)
 
-      User->>SP: Clicks "Sign In SAML 2.0"
-      SP->>IdP: SAML AuthnRequest (SP-initiated SSO)
-      IdP->>User: Auth0 login page + MFA
-      User->>IdP: Credentials
-      IdP->>SP: Signed SAML Response (XML assertion)
-      SP->>SP: passport-saml validates XML signature
-      SP->>User: SAML profile page rendered
+	User->>SP: Clicks "Sign In SAML 2.0"
+	SP->>IdP: SAML AuthnRequest (SP-initiated SSO)
+	IdP->>User: Auth0 login page + MFA
+	User->>IdP: Credentials
+	IdP->>SP: Signed SAML Response (XML assertion)
+	SP->>SP: passport-saml validates XML signature
+	SP->>User: SAML profile page rendered
 ```
 
 ---
@@ -183,8 +183,8 @@ Example Auth0 Post Login Action used to inject roles and metadata into tokens:
 exports.onExecutePostLogin = async (event, api) => {
    const ns = 'https://piposhop.com/';
    if (event.authorization) {
-      api.idToken.setCustomClaim(ns + 'roles', event.authorization.roles);
-      api.accessToken.setCustomClaim(ns + 'roles', event.authorization.roles);
+	api.idToken.setCustomClaim(ns + 'roles', event.authorization.roles);
+	api.accessToken.setCustomClaim(ns + 'roles', event.authorization.roles);
    }
    const meta = event.user.app_metadata || {};
    api.idToken.setCustomClaim(ns + 'role',           meta.role);
@@ -256,6 +256,17 @@ Full details → [`docs/threat-model.md`](docs/threat-model.md) · [`docs/securi
 3. **SAML and OIDC require separate session strategies.** Combining `passport-saml` and `express-openid-connect` in one Express server requires careful initialization order — session and Passport must initialize before OIDC middleware.
 4. **Short-lived tokens are a low-cost, high-impact control.** Reducing token lifetime from 24 hours to 1 hour reduces the blast radius of token compromise.
 5. **Inactive accounts need explicit surface area.** Real IAM systems must reflect account lifecycle state in tokens and UI.
+
+---
+
+## Updates
+
+- Added a minimal GitHub Actions workflow: `.github/workflows/ci.yml` (installs dependencies, runs `lint`, and runs `npm run smoke`).
+- Added npm scripts in `piposhop-demo/package.json`: `lint` and `smoke`.
+- Added `eslint` to `devDependencies` and basic config files: `piposhop-demo/.eslintrc.json` and `piposhop-demo/.eslintignore`.
+- Added a smoke-test script: `piposhop-demo/ci/smoke.js` (starts the app with temporary CI env vars and checks `/`).
+- Verified the smoke test locally (responded with HTTP 200).
+- Updated the `README.md` to document the CI and quickstart commands.
 
 ---
 

@@ -4,7 +4,9 @@
   "description": "PipoShop IAM demo with Auth0 OIDC",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "lint": "eslint . --ext .js",
+    "smoke": "node ./ci/smoke.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
@@ -14,5 +16,8 @@
     "express-session": "^1.19.0",
     "passport": "^0.7.0",
     "passport-saml": "^3.2.4"
+  },
+  "devDependencies": {
+    "eslint": "^8.46.0"
   }
 }
