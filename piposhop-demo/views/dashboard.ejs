@@ -171,10 +171,14 @@
           }
         }catch(err){
           console.warn('Could not fetch MFA required:', err);
-          // leave fallback rendered server-side value
         }
       }
-
+      function toggleJson(){
+        const el = document.getElementById('rawJson');
+        if(el){
+          el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+        }
+      }
       document.addEventListener('DOMContentLoaded', ()=>{ fetchAccountStatus(); fetchMfaRequired(); });
     </script>
 </body>

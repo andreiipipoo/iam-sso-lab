@@ -214,7 +214,7 @@ MFA is mandatory for all `IT-Admins` via Auth0 Sign-On Policy. Because the contr
 | Session store | `express-session` | Server-side SAML sessions, not client-stored |
 
 ### Account Lifecycle
-Account status (`active` / `inactive`) is stored in `app_metadata` and surfaced in both OIDC and SAML flows.
+Account status (`active` / `inactive`) is stored in `app_metadata` and checked for both OIDC and SAML flows.
 
 ---
 
@@ -260,6 +260,14 @@ Full details → [`docs/threat-model.md`](docs/threat-model.md) · [`docs/securi
 ---
 
 ## Updates
+
+- [2026-05-08] **Inactive User Blocking (Simple English):**
+  - If a user account is marked as inactive:
+    - Login is stopped for both OIDC and SAML login methods.
+    - The user is redirected to the `/denied` page showing “Access Denied”.
+    - The app then logs the user out and sends them to the homepage.
+  - This logic is the same for OIDC and SAML, so inactive users never get access or a session.
+  - The check is done in one central place for both login systems.
 
 - Added a minimal GitHub Actions workflow: `.github/workflows/ci.yml` (installs dependencies, runs `lint`, and runs `npm run smoke`).
 - Added npm scripts in `piposhop-demo/package.json`: `lint` and `smoke`.
